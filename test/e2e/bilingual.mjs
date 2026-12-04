@@ -85,10 +85,15 @@ try {
             .filter({ hasText: locale === "or" ? "ଆମ ଭାଷା" : "Our language" })
             .waitFor();
         } else {
+          const status = await page.request.get(`${origin}/api/translation-status`);
+          assert.equal(status.status(), 200);
+          const report = await status.json();
+          const progress = (count) =>
+            `${count}/${report.total} · ${report.total === 0 ? 0 : Math.round((count / report.total) * 100)}%`;
           const present = page.locator("dl > div").filter({ hasText: "Odia strings present" });
           const reviewed = page.locator("dl > div").filter({ hasText: "Native-speaker reviewed" });
-          await present.getByText("46/46 · 100%", { exact: true }).waitFor();
-          await reviewed.getByText("46/46 · 100%", { exact: true }).waitFor();
+          await present.getByText(progress(report.translated), { exact: true }).waitFor();
+          await reviewed.getByText(progress(report.reviewed), { exact: true }).waitFor();
           await page.getByRole("searchbox", { name: "Find a string" }).fill("home.hero.learn");
           await page.getByText("1 strings shown", { exact: true }).waitFor();
           assert.equal(

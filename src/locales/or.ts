@@ -8,8 +8,6 @@ import type { en } from "./en";
  *
  * Coverage is the nav chrome only; page bodies are still English. Add keys to
  * `en.ts` and translate them here as more of the UI gets routed through i18n.
- *
- * TODO: have a native Odia speaker review these strings.
  */
 export const or: Partial<Record<keyof typeof en, string>> = {
   "nav.home": "ମୂଳପୃଷ୍ଠା",

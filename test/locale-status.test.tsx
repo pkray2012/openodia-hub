@@ -212,4 +212,32 @@ describe("public translation status API and contributor UX", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     expect(screen.getByText("0 strings shown")).toBeInTheDocument();
   });
+
+  it("shows each progress card with its own present and reviewed count", async () => {
+    const locale = await import("../src/lib/locale-status");
+    const report = assessLocale(
+      { present: "Home", draft: "About" },
+      { present: "ମୂଳପୃଷ୍ଠା", draft: "ଆମ ବିଷୟରେ" },
+      ["present", "draft"],
+      {
+        present: {
+          english: "Home",
+          translation: "ମୂଳପୃଷ୍ଠା",
+          reviewer: "fixture-native-reviewer",
+          reviewedAt: "2026-10-12",
+        },
+      },
+    );
+    expect(report.translated).toBe(2);
+    expect(report.reviewed).toBe(1);
+    expect(report.total).toBe(2);
+    vi.spyOn(locale, "getLocaleStatus").mockReturnValue(report);
+    const { Route } = await import("../src/routes/translation-status");
+    const Page = (Route as unknown as { options: { component: ComponentType } }).options.component;
+    render(<Page />);
+    const present = screen.getByText("Odia strings present").closest("div");
+    const reviewed = screen.getByText("Native-speaker reviewed").closest("div");
+    expect(present).toHaveTextContent("2/2 · 100%");
+    expect(reviewed).toHaveTextContent("1/2 · 50%");
+  });
 });
